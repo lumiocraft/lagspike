@@ -6,6 +6,11 @@ One Python file, standard library only. Probe TCP ports and HTTP(S) endpoints, w
 jitter, percentiles and sparklines build up in your terminal, or wire it into CI with
 exit-code gates. No raw sockets, no privileges, nothing to install.
 
+```sh
+curl -LO https://github.com/lumiocraft/lumio-pingwatch/releases/latest/download/lumio-pingwatch.pyz && chmod +x lumio-pingwatch.pyz
+./lumio-pingwatch.pyz example.com:443 -c 10   # needs only Python 3.9+
+```
+
 ![pingwatch monitoring four targets](docs/watch.png)
 
 [![CI](https://github.com/lumiocraft/lumio-pingwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-pingwatch/actions/workflows/ci.yml)
@@ -38,6 +43,13 @@ curl -LO https://github.com/lumiocraft/lumio-pingwatch/releases/latest/download/
 chmod +x lumio-pingwatch.pyz
 ```
 
+Verify the download against the checksums published with the release:
+
+```sh
+curl -LO https://github.com/lumiocraft/lumio-pingwatch/releases/latest/download/SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt --ignore-missing
+```
+
 Or copy `pingwatch.py`. It is the whole program.
 
 ## Usage
@@ -67,6 +79,9 @@ python3 scripts/make_demo.py            # regenerate docs/ captures
 
 The screenshot and GIF in `docs/` are renders of a real `pingwatch` run against local demo
 services (including a deliberately flaky one) built by `scripts/make_demo.py`.
+
+Contributions are welcome: open an issue first for anything bigger than a bug fix, keep the
+tool dependency-free, and add a test with each change.
 
 ## License
 
