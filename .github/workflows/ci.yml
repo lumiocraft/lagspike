@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Compile
+        run: python -m py_compile pingwatch.py scripts/make_demo.py tests/test_pingwatch.py
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+      - name: CLI smoke (localhost)
+        run: python pingwatch.py 127.0.0.1:22 -c 1 --json > /dev/null || true
+      - name: Build single-file pyz
+        run: |
+          mkdir -p build/app
+          cp pingwatch.py build/app/__main__.py
+          python -m zipapp build/app -p "/usr/bin/env python3" -o lumio-pingwatch.pyz
+          python lumio-pingwatch.pyz --version

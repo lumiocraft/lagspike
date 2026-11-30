@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lumio-pingwatch"
+version = "1.0.0"
+description = "Multi-host latency and loss monitoring without root: TCP and HTTP probes, jitter, p95, sparklines, CI gates"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [{name = "Lumio"}]
+keywords = ["ping", "latency", "network", "monitoring", "cli", "devops", "loss", "jitter"]
+
+[project.urls]
+Homepage = "https://github.com/lumiocraft/lumio-pingwatch"
+
+[project.scripts]
+pingwatch = "pingwatch:main"
+
+[tool.setuptools]
+py-modules = ["pingwatch"]
