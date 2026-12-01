@@ -14,9 +14,9 @@ curl -LO https://github.com/lumiocraft/lumio-pingwatch/releases/latest/download/
 ![pingwatch monitoring four targets](docs/watch.png)
 
 [![CI](https://github.com/lumiocraft/lumio-pingwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-pingwatch/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-pingwatch)](https://github.com/lumiocraft/lumio-pingwatch/releases)
+[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-pingwatch?color=d97706)](https://github.com/lumiocraft/lumio-pingwatch/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org)
+[![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-d97706.svg)](https://www.python.org)
 
 ## Why pingwatch
 
