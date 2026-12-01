@@ -1,4 +1,4 @@
-"""Capture a real pingwatch run against local demo services."""
+"""Capture a real lagspike run against local demo services."""
 import os, random, socket, subprocess, sys, threading, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -57,9 +57,9 @@ def main():
     flaky = h2.server_address[1]
     threading.Thread(target=h2.serve_forever, daemon=True).start()
     gone = dead()
-    env = dict(os.environ, PINGWATCH_FORCE_COLOR="1")
+    env = dict(os.environ, LAGSPIKE_FORCE_COLOR="1")
     out = subprocess.run(
-        [sys.executable, os.path.join(ROOT, "pingwatch.py"),
+        [sys.executable, os.path.join(ROOT, "lagspike.py"),
          "-c", "20", "-i", "0.05", "--timeout", "1",
          "127.0.0.1:%d" % fast,
          "http://127.0.0.1:%d/health" % hp,

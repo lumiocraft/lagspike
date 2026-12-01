@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lumio-pingwatch: multi-host latency and loss monitoring without root.
+"""lumio-lagspike: multi-host latency and loss monitoring without root.
 
 Probes TCP ports and HTTP(S) endpoints (no raw sockets, no privileges),
 keeps per-target latency history, and prints loss %, jitter, percentiles and
@@ -69,7 +69,7 @@ def probe_http(addr, timeout):
     start = time.monotonic()
     ctx = ssl.create_default_context()
     req = urllib.request.Request(addr, method="HEAD",
-                                 headers={"User-Agent": "lumio-pingwatch/" + VERSION})
+                                 headers={"User-Agent": "lumio-lagspike/" + VERSION})
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
             status = resp.status
@@ -189,7 +189,7 @@ def fmt_ms(v):
 
 
 def render(all_results, pal, errors=None):
-    lines = [pal.bold("lumio-pingwatch")]
+    lines = [pal.bold("lumio-lagspike")]
     header = "%-26s %-4s %-7s %-7s %-7s %-7s %-7s %-8s %s" % (
         "TARGET", "SENT", "LOSS", "MIN", "AVG", "P95", "JITTER", "LAST", "RECENT (ms)")
     lines.append(header)
@@ -224,10 +224,10 @@ def run_round(targets, timeout):
 
 def main(argv=None):
     p = argparse.ArgumentParser(
-        prog="pingwatch",
+        prog="lagspike",
         description="Multi-host latency and loss monitoring without root: "
                     "TCP and HTTP probes, sparklines, JSON, CI gates.")
-    p.add_argument("--version", action="version", version="pingwatch " + VERSION)
+    p.add_argument("--version", action="version", version="lagspike " + VERSION)
     p.add_argument("targets", nargs="+",
                    help="host:443, https://url, or bare host (probes 443)")
     p.add_argument("-c", "--count", type=int, default=10,
@@ -244,20 +244,20 @@ def main(argv=None):
     args = p.parse_args(argv)
 
     if args.count < 1:
-        print("pingwatch: --count must be at least 1", file=sys.stderr)
+        print("lagspike: --count must be at least 1", file=sys.stderr)
         return 2
     if not math.isfinite(args.interval) or args.interval < 0:
-        print("pingwatch: --interval must be a finite number >= 0", file=sys.stderr)
+        print("lagspike: --interval must be a finite number >= 0", file=sys.stderr)
         return 2
     if not math.isfinite(args.timeout) or args.timeout <= 0:
-        print("pingwatch: --timeout must be a finite number greater than 0",
+        print("lagspike: --timeout must be a finite number greater than 0",
               file=sys.stderr)
         return 2
 
     try:
         targets = [Target(t) for t in args.targets]
     except ValueError as exc:
-        print("pingwatch: %s" % exc, file=sys.stderr)
+        print("lagspike: %s" % exc, file=sys.stderr)
         return 2
 
     errors = {}
@@ -286,7 +286,7 @@ def main(argv=None):
         }, indent=2))
     else:
         tty = sys.stdout.isatty() if hasattr(sys.stdout, "isatty") else False
-        pal = Palette(args.color and (tty or os.environ.get("PINGWATCH_FORCE_COLOR") == "1"))
+        pal = Palette(args.color and (tty or os.environ.get("LAGSPIKE_FORCE_COLOR") == "1"))
         print(render(all_results, pal, errors))
 
     if errors:

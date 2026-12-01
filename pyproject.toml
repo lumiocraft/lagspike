@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lumio-pingwatch"
+name = "lumio-lagspike"
 version = "1.0.1"
 description = "Multi-host latency and loss monitoring without root: TCP and HTTP probes, jitter, p95, sparklines, CI gates"
 readme = "README.md"
@@ -13,10 +13,10 @@ authors = [{name = "Lumio"}]
 keywords = ["ping", "latency", "network", "monitoring", "cli", "devops", "loss", "jitter"]
 
 [project.urls]
-Homepage = "https://github.com/lumiocraft/lumio-pingwatch"
+Homepage = "https://github.com/lumiocraft/lumio-lagspike"
 
 [project.scripts]
-pingwatch = "pingwatch:main"
+lagspike = "lagspike:main"
 
 [tool.setuptools]
-py-modules = ["pingwatch"]
+py-modules = ["lagspike"]
