@@ -220,7 +220,10 @@ class TestCliValidation(unittest.TestCase):
         from contextlib import redirect_stdout, redirect_stderr
         out, err = io.StringIO(), io.StringIO()
         with redirect_stdout(out), redirect_stderr(err):
-            rc = pingwatch.main(argv)
+            try:
+                rc = pingwatch.main(argv)
+            except SystemExit as exc:  # argparse-level rejection still exits 2
+                rc = exc.code
         self.assertNotIn("Traceback", err.getvalue())
         return rc, out.getvalue(), err.getvalue()
 
@@ -265,4 +268,16 @@ class TestCliValidation(unittest.TestCase):
         # mixed: a perfectly good target cannot rescue an invalid invocation
         rc, _, _ = self.run_cli(["-c", "1", "--fail-if-loss", "100",
                                  "127.0.0.1:0"])
+        self.assertEqual(rc, 2)
+
+    def test_non_finite_interval_and_timeout_fail(self):
+        for opt in ("--interval", "--timeout"):
+            for val in ("nan", "inf"):
+                rc, _, err = self.run_cli(["-c", "1", opt, val,
+                                           "127.0.0.1:%d" % self.tp])
+                self.assertEqual(rc, 2, "%s %s" % (opt, val))
+                self.assertIn("finite", err)
+        # "-inf" never reaches our check: argparse rejects it as an option-like token
+        rc, _, _ = self.run_cli(["-c", "1", "--interval", "-inf",
+                                 "127.0.0.1:%d" % self.tp])
         self.assertEqual(rc, 2)

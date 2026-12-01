@@ -8,6 +8,7 @@ Standard library only, Python 3.9+.
 """
 import argparse
 import json
+import math
 import os
 import socket
 import ssl
@@ -245,11 +246,12 @@ def main(argv=None):
     if args.count < 1:
         print("pingwatch: --count must be at least 1", file=sys.stderr)
         return 2
-    if args.interval < 0:
-        print("pingwatch: --interval must be >= 0", file=sys.stderr)
+    if not math.isfinite(args.interval) or args.interval < 0:
+        print("pingwatch: --interval must be a finite number >= 0", file=sys.stderr)
         return 2
-    if args.timeout <= 0:
-        print("pingwatch: --timeout must be greater than 0", file=sys.stderr)
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        print("pingwatch: --timeout must be a finite number greater than 0",
+              file=sys.stderr)
         return 2
 
     try:

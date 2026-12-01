@@ -82,13 +82,13 @@ one-shot checks:
   measure, so p95 is null). Pair it with `--fail-if-loss` to catch down targets.
 - IPv6 literals are not supported; target parsing splits host and port at the last colon.
 - Probes run sequentially, one round at a time: wall-clock is roughly
-  count x (slowest target + interval). DNS resolution uses the OS resolver and its own
-  timeouts, not `--timeout`.
+  count x (sum of every target's probe time + interval). DNS resolution uses the OS
+  resolver and its own timeouts, not `--timeout`.
 
 ## Development
 
 ```sh
-python3 -m unittest discover -s tests   # 29 tests, local servers only
+python3 -m unittest discover -s tests   # 30 tests, local servers only
 python3 scripts/make_demo.py            # regenerate docs/ captures
 ```
 
