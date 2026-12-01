@@ -65,7 +65,8 @@ Each probe round measures every target; the table shows sent count, loss %, min/
 jitter (stdev), current health (OK / FLAKY / DOWN) and a latency sparkline per target.
 
 Exit codes: `0` healthy, `1` a gate tripped, `2` bad usage or a target that could not be
-measured at all. A target whose host does not resolve is reported as `ERROR` (with the
+measured at all. Errors outrank gates: a run with any `ERROR` target exits 2 even when a
+gate also tripped. A target whose host does not resolve is reported as `ERROR` (with the
 reason, and an `error` field in JSON), never as 100% loss: unchecked is not the same as
 down, and `--fail-if-loss` does not trip on a target that was never probed. Cron-friendly
 one-shot checks:
@@ -74,10 +75,20 @@ one-shot checks:
 */5 * * * * pingwatch db:5432 -c 4 --fail-if-loss 25 || ./alert.sh database
 ```
 
+## Limits
+
+- HTTP probes count any response below 500 as up: a 404 means the server answered.
+- `--fail-if-slow` alone never fires for a fully down target (there is no latency to
+  measure, so p95 is null). Pair it with `--fail-if-loss` to catch down targets.
+- IPv6 literals are not supported; target parsing splits host and port at the last colon.
+- Probes run sequentially, one round at a time: wall-clock is roughly
+  count x (slowest target + interval). DNS resolution uses the OS resolver and its own
+  timeouts, not `--timeout`.
+
 ## Development
 
 ```sh
-python3 -m unittest discover -s tests   # 21 tests, local servers only
+python3 -m unittest discover -s tests   # 29 tests, local servers only
 python3 scripts/make_demo.py            # regenerate docs/ captures
 ```
 

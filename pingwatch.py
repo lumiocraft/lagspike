@@ -26,10 +26,19 @@ class Target:
         if not raw:
             raise ValueError("empty target")
         if raw.startswith("http://") or raw.startswith("https://"):
+            try:
+                port = urllib.parse.urlsplit(raw).port
+            except ValueError:
+                raise ValueError("invalid port in %r (want 1-65535)" % raw)
+            if port is not None and not 1 <= port <= 65535:
+                raise ValueError("invalid port in %r (want 1-65535)" % raw)
             self.kind = "http"
             self.addr = raw
             self.name = raw
         elif ":" in raw and raw.rsplit(":", 1)[1].isdigit():
+            port = int(raw.rsplit(":", 1)[1])
+            if not 1 <= port <= 65535:
+                raise ValueError("invalid port in %r (want 1-65535)" % raw)
             self.kind = "tcp"
             self.addr = raw
             self.name = raw
@@ -232,6 +241,16 @@ def main(argv=None):
                    help="exit 1 if any target's p95 exceeds MS")
     p.add_argument("--no-color", dest="color", action="store_false")
     args = p.parse_args(argv)
+
+    if args.count < 1:
+        print("pingwatch: --count must be at least 1", file=sys.stderr)
+        return 2
+    if args.interval < 0:
+        print("pingwatch: --interval must be >= 0", file=sys.stderr)
+        return 2
+    if args.timeout <= 0:
+        print("pingwatch: --timeout must be greater than 0", file=sys.stderr)
+        return 2
 
     try:
         targets = [Target(t) for t in args.targets]

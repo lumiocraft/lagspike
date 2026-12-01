@@ -205,3 +205,64 @@ class TestResolveErrors(unittest.TestCase):
                                  "127.0.0.1:%d" % self.tp, "nonexistent.invalid"])
         self.assertEqual(rc, 2)  # incomplete run outranks the healthy target
         self.assertIn("OK", buf.getvalue())
+
+
+class TestCliValidation(unittest.TestCase):
+    """Bad arguments and invalid targets exit 2 with a message, never a
+    traceback, and never a silent healthy report."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tp = tcp_server()
+
+    def run_cli(self, argv):
+        import io
+        from contextlib import redirect_stdout, redirect_stderr
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            rc = pingwatch.main(argv)
+        self.assertNotIn("Traceback", err.getvalue())
+        return rc, out.getvalue(), err.getvalue()
+
+    def test_count_zero_probes_nothing_and_fails(self):
+        rc, out, err = self.run_cli(["-c", "0", "--no-color", "127.0.0.1:%d" % self.tp])
+        self.assertEqual(rc, 2)
+        self.assertIn("--count", err)
+        self.assertNotIn("OK", out)  # no false healthy report
+
+    def test_negative_count_fails(self):
+        rc, _, _ = self.run_cli(["-c", "-2", "127.0.0.1:%d" % self.tp])
+        self.assertEqual(rc, 2)
+
+    def test_negative_interval_fails(self):
+        rc, _, err = self.run_cli(["-c", "1", "-i", "-1", "127.0.0.1:%d" % self.tp])
+        self.assertEqual(rc, 2)
+        self.assertIn("--interval", err)
+
+    def test_zero_and_negative_timeout_fail(self):
+        for t in ("0", "-0.5"):
+            rc, _, err = self.run_cli(["-c", "1", "--timeout", t, "127.0.0.1:%d" % self.tp])
+            self.assertEqual(rc, 2)
+            self.assertIn("--timeout", err)
+
+    def test_port_zero_is_invalid_not_measured_loss(self):
+        rc, out, err = self.run_cli(["-c", "1", "--no-color", "127.0.0.1:0"])
+        self.assertEqual(rc, 2)
+        self.assertIn("invalid port", err)
+        self.assertNotIn("100%", out)
+
+    def test_port_above_65535_is_invalid(self):
+        rc, _, err = self.run_cli(["-c", "1", "127.0.0.1:99999"])
+        self.assertEqual(rc, 2)
+        self.assertIn("invalid port", err)
+
+    def test_http_url_with_bad_port_is_invalid_no_traceback(self):
+        rc, _, err = self.run_cli(["-c", "1", "https://127.0.0.1:99999/"])
+        self.assertEqual(rc, 2)
+        self.assertIn("invalid port", err)
+
+    def test_valid_target_with_bad_args_still_fails(self):
+        # mixed: a perfectly good target cannot rescue an invalid invocation
+        rc, _, _ = self.run_cli(["-c", "1", "--fail-if-loss", "100",
+                                 "127.0.0.1:0"])
+        self.assertEqual(rc, 2)

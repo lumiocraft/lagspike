@@ -1,1 +1,1 @@
-e31f1b2dc637f6a52e8eecada93680c23fd241b86d92b112c83f191088ec51cb  lumio-pingwatch.pyz
+72c098dda28b17edddca708cec9dd7799304a21eb7a2fa8013d81aa96b721cce  lumio-pingwatch.pyz
