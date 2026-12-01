@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lumio-pingwatch"
-version = "1.0.0"
+version = "1.0.1"
 description = "Multi-host latency and loss monitoring without root: TCP and HTTP probes, jitter, p95, sparklines, CI gates"
 readme = "README.md"
 license = {text = "MIT"}

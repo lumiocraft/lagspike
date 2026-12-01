@@ -17,7 +17,7 @@ import time
 import urllib.error
 import urllib.request
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 SPARK = "▁▂▃▄▅▆▇█"
 
 
@@ -177,7 +177,7 @@ class Palette:
     def red(self, t): return self._w("31", t)
     def yellow(self, t): return self._w("33", t)
     def green(self, t): return self._w("32", t)
-    def cyan(self, t): return self._w("36", t)
+    def accent(self, t): return self._w("1;33", t)
     def dim(self, t): return self._w("90", t)
     def bold(self, t): return self._w("1", t)
 
@@ -212,7 +212,7 @@ def render(all_results, pal, errors=None):
             loss_s = pal.yellow(loss_s)
         lines.append("%-26s %-4d %-7s %-7s %-7s %-7s %-7s %-8s %s" % (
             name, st["sent"], loss_s, fmt_ms(st["min"]), fmt_ms(st["avg"]),
-            fmt_ms(st["p95"]), fmt_ms(st["jitter"]), health, pal.cyan(sparkline(results))))
+            fmt_ms(st["p95"]), fmt_ms(st["jitter"]), health, pal.accent(sparkline(results))))
     return "\n".join(lines)
 
 
