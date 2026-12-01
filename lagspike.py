@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lumio-lagspike: multi-host latency and loss monitoring without root.
+"""lagspike: multi-host latency and loss monitoring without root.
 
 Probes TCP ports and HTTP(S) endpoints (no raw sockets, no privileges),
 keeps per-target latency history, and prints loss %, jitter, percentiles and
@@ -69,7 +69,7 @@ def probe_http(addr, timeout):
     start = time.monotonic()
     ctx = ssl.create_default_context()
     req = urllib.request.Request(addr, method="HEAD",
-                                 headers={"User-Agent": "lumio-lagspike/" + VERSION})
+                                 headers={"User-Agent": "lagspike/" + VERSION})
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
             status = resp.status
@@ -189,7 +189,7 @@ def fmt_ms(v):
 
 
 def render(all_results, pal, errors=None):
-    lines = [pal.bold("lumio-lagspike")]
+    lines = [pal.bold("lagspike")]
     header = "%-26s %-4s %-7s %-7s %-7s %-7s %-7s %-8s %s" % (
         "TARGET", "SENT", "LOSS", "MIN", "AVG", "P95", "JITTER", "LAST", "RECENT (ms)")
     lines.append(header)

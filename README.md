@@ -1,4 +1,4 @@
-# lumio-lagspike
+# lagspike
 
 **Multi-host latency and loss monitoring without root.**
 
@@ -7,14 +7,14 @@ jitter, percentiles and sparklines build up in your terminal, or wire it into CI
 exit-code gates. No raw sockets, no privileges, nothing to install.
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-lagspike/releases/latest/download/lumio-lagspike.pyz && chmod +x lumio-lagspike.pyz
-./lumio-lagspike.pyz example.com:443 -c 10   # needs only Python 3.9+
+curl -LO https://github.com/lumiocraft/lagspike/releases/latest/download/lagspike.pyz && chmod +x lagspike.pyz
+./lagspike.pyz example.com:443 -c 10   # needs only Python 3.9+
 ```
 
 ![lagspike monitoring four targets](docs/watch.png)
 
-[![CI](https://github.com/lumiocraft/lumio-lagspike/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-lagspike/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-lagspike?color=d97706)](https://github.com/lumiocraft/lumio-lagspike/releases)
+[![CI](https://github.com/lumiocraft/lagspike/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lagspike/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/lumiocraft/lagspike?color=d97706)](https://github.com/lumiocraft/lagspike/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-d97706.svg)](https://www.python.org)
 
@@ -25,7 +25,7 @@ lagspike takes the same idea to places ICMP ping can't go: hosts behind firewall
 ICMP, exact application ports, and HTTP health endpoints - and it never needs root or
 setuid, so it runs in any container or CI runner.
 
-| | gping | lumio-lagspike |
+| | gping | lagspike |
 |---|---|---|
 | Probe type | ICMP echo | TCP connect and HTTP HEAD |
 | Needs root/setuid | often | never |
@@ -39,14 +39,14 @@ setuid, so it runs in any container or CI runner.
 ## Install
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-lagspike/releases/latest/download/lumio-lagspike.pyz
-chmod +x lumio-lagspike.pyz
+curl -LO https://github.com/lumiocraft/lagspike/releases/latest/download/lagspike.pyz
+chmod +x lagspike.pyz
 ```
 
 Verify the download against the checksums published with the release:
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-lagspike/releases/latest/download/SHA256SUMS.txt
+curl -LO https://github.com/lumiocraft/lagspike/releases/latest/download/SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
