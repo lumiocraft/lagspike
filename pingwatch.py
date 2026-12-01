@@ -80,6 +80,27 @@ def probe(target, timeout):
     return probe_tcp(target.addr, timeout)
 
 
+def resolve_error(target):
+    """Resolve the target's host once up front. None on success, else the reason.
+
+    A target that cannot be resolved was never measured: it is reported as an
+    error, not as 100% loss, so CI gates do not confuse "unchecked" with "down".
+    Literal IPs never touch DNS here.
+    """
+    if target.kind == "http":
+        parts = urllib.parse.urlsplit(target.addr)
+        host = parts.hostname or target.addr
+        port = parts.port or (443 if parts.scheme == "https" else 80)
+    else:
+        host, port_s = target.addr.rsplit(":", 1)
+        port = int(port_s)
+    try:
+        socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except OSError as exc:
+        return "%s: %s" % (type(exc).__name__, str(exc)[:80])
+    return None
+
+
 # ------------------------------------------------------------------ stats
 
 def percentile(sorted_vals, pct):
@@ -157,13 +178,18 @@ def fmt_ms(v):
     return "%.0f" % v if v >= 10 else "%.1f" % v
 
 
-def render(all_results, pal):
+def render(all_results, pal, errors=None):
     lines = [pal.bold("lumio-pingwatch")]
     header = "%-26s %-4s %-7s %-7s %-7s %-7s %-7s %-8s %s" % (
         "TARGET", "SENT", "LOSS", "MIN", "AVG", "P95", "JITTER", "LAST", "RECENT (ms)")
     lines.append(header)
     lines.append("-" * (len(header) + 6))
     for name, results in all_results:
+        if errors and name in errors:
+            lines.append("%-26s %-4s %-7s %-7s %-7s %-7s %-7s %-8s %s" % (
+                name, "-", "-", "-", "-", "-", "-", pal.red("ERROR"),
+                pal.dim(errors[name])))
+            continue
         st = summarize(results)
         if st["loss"] == 100.0:
             health = pal.red("DOWN")
@@ -213,9 +239,16 @@ def main(argv=None):
         print("pingwatch: %s" % exc, file=sys.stderr)
         return 2
 
+    errors = {}
+    for t in targets:
+        why = resolve_error(t)
+        if why:
+            errors[t.name] = why
+    active = [t for t in targets if t.name not in errors]
+
     history = {t.name: [] for t in targets}
     for rnd in range(args.count):
-        for name, (ok, ms) in run_round(targets, args.timeout):
+        for name, (ok, ms) in run_round(active, args.timeout):
             history[name].append((ok, ms))
         if rnd < args.count - 1:
             time.sleep(args.interval)
@@ -223,15 +256,20 @@ def main(argv=None):
     all_results = [(t.name, history[t.name]) for t in targets]
 
     if args.json:
+        out = {}
+        for name, res in all_results:
+            out[name] = {"error": errors[name]} if name in errors else summarize(res)
         print(json.dumps({
             "version": VERSION,
-            "targets": {name: summarize(res) for name, res in all_results},
+            "targets": out,
         }, indent=2))
     else:
         tty = sys.stdout.isatty() if hasattr(sys.stdout, "isatty") else False
         pal = Palette(args.color and (tty or os.environ.get("PINGWATCH_FORCE_COLOR") == "1"))
-        print(render(all_results, pal))
+        print(render(all_results, pal, errors))
 
+    if errors:
+        return 2  # some targets were never measured; the run did not complete
     for name, res in all_results:
         st = summarize(res)
         if args.fail_if_loss is not None and st["loss"] > args.fail_if_loss:

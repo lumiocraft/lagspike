@@ -154,3 +154,54 @@ class TestCli(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestResolveErrors(unittest.TestCase):
+    """An unresolvable target was never measured: ERROR, not 100% loss."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tp = tcp_server()
+
+    def test_resolve_error_helper(self):
+        self.assertIsNone(pingwatch.resolve_error(pingwatch.Target("127.0.0.1:%d" % self.tp)))
+        self.assertIsNotNone(pingwatch.resolve_error(pingwatch.Target("nonexistent.invalid")))
+
+    def test_unresolvable_target_exits_2(self):
+        rc = pingwatch.main(["-c", "1", "--no-color", "nonexistent.invalid"])
+        self.assertEqual(rc, 2)
+
+    def test_error_row_is_not_reported_as_down(self):
+        out = pingwatch.render([("nope.invalid:443", [])], pingwatch.Palette(False),
+                               {"nope.invalid:443": "gaierror: nope"})
+        self.assertIn("ERROR", out)
+        self.assertNotIn("DOWN", out)
+        self.assertNotIn("100%", out)
+
+    def test_gate_does_not_turn_an_error_into_a_loss_failure(self):
+        # would be rc 1 if the errored target counted as 100% loss
+        rc = pingwatch.main(["-c", "1", "--no-color", "--fail-if-loss", "0",
+                             "nonexistent.invalid"])
+        self.assertEqual(rc, 2)
+
+    def test_json_marks_error_targets(self):
+        import io
+        import json as j
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = pingwatch.main(["-c", "1", "--json", "nonexistent.invalid"])
+        self.assertEqual(rc, 2)
+        entry = j.loads(buf.getvalue())["targets"]["nonexistent.invalid:443"]
+        self.assertIn("error", entry)
+        self.assertNotIn("loss", entry)
+
+    def test_mixed_run_still_probes_healthy_targets(self):
+        import io
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = pingwatch.main(["-c", "1", "-i", "0.01", "--no-color",
+                                 "127.0.0.1:%d" % self.tp, "nonexistent.invalid"])
+        self.assertEqual(rc, 2)  # incomplete run outranks the healthy target
+        self.assertIn("OK", buf.getvalue())

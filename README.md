@@ -64,7 +64,11 @@ pingwatch api:8080 --fail-if-loss 5 --fail-if-slow 250   # CI gate
 Each probe round measures every target; the table shows sent count, loss %, min/avg/p95,
 jitter (stdev), current health (OK / FLAKY / DOWN) and a latency sparkline per target.
 
-Exit codes: `0` healthy, `1` a gate tripped, `2` bad usage. Cron-friendly one-shot checks:
+Exit codes: `0` healthy, `1` a gate tripped, `2` bad usage or a target that could not be
+measured at all. A target whose host does not resolve is reported as `ERROR` (with the
+reason, and an `error` field in JSON), never as 100% loss: unchecked is not the same as
+down, and `--fail-if-loss` does not trip on a target that was never probed. Cron-friendly
+one-shot checks:
 
 ```cron
 */5 * * * * pingwatch db:5432 -c 4 --fail-if-loss 25 || ./alert.sh database
@@ -73,7 +77,7 @@ Exit codes: `0` healthy, `1` a gate tripped, `2` bad usage. Cron-friendly one-sh
 ## Development
 
 ```sh
-python3 -m unittest discover -s tests   # 15 tests, local servers only
+python3 -m unittest discover -s tests   # 21 tests, local servers only
 python3 scripts/make_demo.py            # regenerate docs/ captures
 ```
 
