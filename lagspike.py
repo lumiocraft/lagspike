@@ -190,27 +190,29 @@ def fmt_ms(v):
 
 def render(all_results, pal, errors=None):
     lines = [pal.bold("lagspike")]
-    header = "%-26s %-4s %-7s %-7s %-7s %-7s %-7s %-8s %s" % (
+    w = max([26] + [len(n) for n, _ in all_results])
+    header = ("%-" + str(w) + "s %-4s %-7s %-7s %-7s %-7s %-7s %-8s %s") % (
         "TARGET", "SENT", "LOSS", "MIN", "AVG", "P95", "JITTER", "LAST", "RECENT (ms)")
     lines.append(header)
+    row = "%-" + str(w) + "s %-4s %s %-7s %-7s %-7s %-7s %s %s"
     lines.append("-" * (len(header) + 6))
     for name, results in all_results:
         if errors and name in errors:
-            lines.append("%-26s %-4s %-7s %-7s %-7s %-7s %-7s %-8s %s" % (
-                name, "-", "-", "-", "-", "-", "-", pal.red("ERROR"),
+            lines.append(row % (
+                name, "-", "-".ljust(7), "-", "-", "-", "-", pal.red("ERROR".ljust(8)),
                 pal.dim(errors[name])))
             continue
         st = summarize(results)
         if st["loss"] == 100.0:
-            health = pal.red("DOWN")
+            health = pal.red("DOWN".ljust(8))
         elif st["loss"] > 0:
-            health = pal.yellow("FLAKY")
+            health = pal.yellow("FLAKY".ljust(8))
         else:
-            health = pal.green("OK")
-        loss_s = "%.0f%%" % st["loss"]
+            health = pal.green("OK".ljust(8))
+        loss_s = ("%.0f%%" % st["loss"]).ljust(7)
         if st["loss"] > 0:
             loss_s = pal.yellow(loss_s)
-        lines.append("%-26s %-4d %-7s %-7s %-7s %-7s %-7s %-8s %s" % (
+        lines.append(row % (
             name, st["sent"], loss_s, fmt_ms(st["min"]), fmt_ms(st["avg"]),
             fmt_ms(st["p95"]), fmt_ms(st["jitter"]), health, pal.accent(sparkline(results))))
     return "\n".join(lines)
@@ -279,7 +281,7 @@ def main(argv=None):
     if args.json:
         out = {}
         for name, res in all_results:
-            out[name] = {"error": errors[name]} if name in errors else summarize(res)
+            out[name] = {"error": errors[name]} if name in errors else {k: (round(v, 3) if isinstance(v, float) else v) for k, v in summarize(res).items()}
         print(json.dumps({
             "version": VERSION,
             "targets": out,

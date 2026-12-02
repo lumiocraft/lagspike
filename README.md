@@ -11,7 +11,19 @@ curl -LO https://github.com/lumiocraft/lagspike/releases/latest/download/lagspik
 ./lagspike.pyz example.com:443 -c 10   # needs only Python 3.9+
 ```
 
-![lagspike monitoring four targets](docs/watch.png)
+**1. Two services, one dead** (ICMP ping cannot tell which port is down)
+
+![A healthy local server and a closed port](docs/step1-targets.png)
+
+**2. Watch them together**
+
+![lagspike table with loss, p95, jitter and sparklines](docs/step2-run.png)
+
+**3. Gate a CI job on the result**
+
+![exit code 1 on loss, p95 as JSON](docs/step3-gate.png)
+
+All three are real runs on localhost.
 
 [![CI](https://github.com/lumiocraft/lagspike/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lagspike/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/lumiocraft/lagspike?color=d97706)](https://github.com/lumiocraft/lagspike/releases)
